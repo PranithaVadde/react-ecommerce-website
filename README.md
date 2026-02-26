@@ -1,74 +1,141 @@
-# Ecommerce Website
+# React E-Commerce Website
 
-## About
+A full-stack e-commerce application with a **Spring Boot 3 REST API** backend, **React 19 + Vite** frontend, and **PostgreSQL 17** database.
 
-This project is a simple e-commerce website powered by Java JSP Servlet. Ecommerce is a complex business. It involves
-many edge cases and a solid system architecture. This project is simply a demo demonstrating basic features which is
-only the tip of an iceberg. This project might (and certainly does) have bugs, vulnerabilities or some other types of
-issues. So, contributions are always welcome :)))
+---
 
-## Features include
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Spring Boot 3, Java 17, Spring JDBC |
+| Frontend | React 19, Vite 7, React Router v7, Axios |
+| Database | PostgreSQL 17 |
+| Auth | Session-based (HttpSession + cookies) |
+
+---
+
+## Project Structure
 
 ```
-1. Login and Registration.
-2. Search and browse items.
-3. Add to cart.
-4. Manage shopping cart.
-5. Checkout.
-6. View orders history of sellers/customers.
-7. Update customer/product information.
+├── src/                          # Spring Boot backend
+│   └── main/java/com/ecommerce/
+│       ├── config/               # CORS + auth interceptor
+│       ├── control/api/          # 5 REST controllers
+│       ├── dao/                  # JDBC DAOs
+│       ├── entity/               # Data models
+│       └── database/             # DB connection helper
+├── frontend/                     # React 19 + Vite SPA
+│   └── src/
+│       ├── pages/                # 16 page components
+│       ├── components/           # Header, Footer, ProductCard, ProtectedRoute
+│       ├── context/              # AuthContext, CartContext
+│       └── services/             # Axios API service layer
+├── database/
+│   ├── schema.sql                # PostgreSQL table definitions
+│   ├── ecommerce-seed.sql        # Full data dump (products + images + orders)
+│   └── setup-database.ps1        # One-command DB setup script
+└── pom.xml
 ```
 
-## Screenshots
-
-![alt text](https://github.com/truonghoangthuan/jsp-servlet-ecommerce-website/blob/master/screenshots/home.png?raw=true)
-
-![alt text](https://github.com/truonghoangthuan/jsp-servlet-ecommerce-website/blob/master/screenshots/shop.png)
-
-![alt text](https://github.com/truonghoangthuan/jsp-servlet-ecommerce-website/blob/master/screenshots/cart.png)
+---
 
 ## Prerequisites
 
-What things you need to install
+- **Java 17** — [Eclipse Temurin](https://adoptium.net/)
+- **Maven 3.9+** — [Download](https://maven.apache.org/download.cgi)
+- **Node.js 18+** — [Download](https://nodejs.org/)
+- **PostgreSQL 17** — [Download](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads)
 
-```
-You need Tomcat server 8 or above installed.
-Locally installed MySQL or a MySQL server.
-Compatible IDE, Intellij IDEA recommended for this project.
-```
+---
 
-### Installing
+## Setup
 
-For MySQL Database
+### 1. Database
 
-```
-SQL script can be found in the project folder.
-SQL script doesn't contain query to create schema, you will need to create one with name jsp-servlet-ecommerce-website.
-```
+Run once to create the database and load all seed data (products, users, orders, images):
 
-For Tomcat Application Server
-
-```
-Use Tomcat 8.5.23 or above and compile to generate WAR file.
+```powershell
+powershell -File database/setup-database.ps1
 ```
 
-## Contributing
+The script auto-detects `psql` and connects to `localhost:5432` with `postgres/postgres`.
+To use different credentials:
 
-If you want to contribute to this project you can email me - trhoangthuan@gmail.com or you can pull request.
+```powershell
+powershell -File database/setup-database.ps1 -User myuser -Password mypass
+```
 
-## Authors
+### 2. Backend
 
-* **Truong Hoang Thuan** [Github](https://github.com/truonghoangthuan)
+```powershell
+mvn spring-boot:run
+```
 
-## Built With
+Starts at **http://localhost:8080**
 
-* [Java](https://www.oracle.com/java/technologies/javase-jdk16-downloads.html) - Oracle Java 16 JDK
-* [MySQL](https://www.mysql.com/) - MySQL Database
-* [Connector/J](https://dev.mysql.com/downloads/connector/j/) - Connecting to MySQL Database Server
-* [Maven](https://maven.apache.org/) - Dependency Management
-* [Shoppers - Free Bootstrap 4 HTML5 ecommerece website template](https://themewagon.com/themes/free-bootstrap-4-html5-ecommerece-website-template-shoppers/) - Website Front-end
+> If Java/Maven are not on your PATH, set them first:
+> ```powershell
+> $env:JAVA_HOME = 'C:\path\to\jdk17'
+> $env:PATH = "C:\path\to\maven\bin;$env:JAVA_HOME\bin;$env:PATH"
+> ```
 
-## License
+### 3. Frontend
 
-This project is licensed under the MIT License - see
-the [LICENSE.md](https://github.com/truonghoangthuan/jsp-servlet-ecommerce-website/blob/master/LICENSE) for details.
+```powershell
+cd frontend
+npm install      # first time only
+npm run dev
+```
+
+Starts at **http://localhost:5173** — all `/api` calls are proxied to `:8080`.
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | — | Login |
+| `POST` | `/api/auth/logout` | — | Logout |
+| `POST` | `/api/auth/register` | — | Register |
+| `GET` | `/api/auth/me` | — | Current session |
+| `GET` | `/api/products` | — | Paginated products (`?page=&keyword=&categoryId=`) |
+| `GET` | `/api/products/{id}` | — | Single product |
+| `GET` | `/api/products/seller` | ✓ | Seller's products |
+| `POST` | `/api/products/seller` | ✓ | Add product |
+| `PUT` | `/api/products/seller/{id}` | ✓ | Edit product |
+| `DELETE` | `/api/products/seller/{id}` | ✓ | Delete product |
+| `GET` | `/api/cart` | ✓ | View cart |
+| `POST` | `/api/cart` | ✓ | Add to cart |
+| `DELETE` | `/api/cart/{productId}` | ✓ | Remove from cart |
+| `POST` | `/api/orders` | ✓ | Checkout |
+| `GET` | `/api/orders` | ✓ | Order history |
+| `GET` | `/api/orders/{id}` | ✓ | Order detail |
+| `GET` | `/api/orders/seller` | ✓ | Seller order management |
+| `GET` | `/api/profile` | ✓ | View profile |
+| `PUT` | `/api/profile` | ✓ | Update profile |
+
+---
+
+## Default Accounts
+
+| Username | Password | Role |
+|---|---|---|
+| `truonghoangthuan` | `12345` | Seller + Admin |
+| `truonghoangthuan4` | `12345` | Seller |
+| `truonghoangthuan3` | `12345` | Customer |
+
+---
+
+## Database Configuration
+
+`src/main/resources/application.properties`:
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/ecommerce
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+spring.datasource.driver-class-name=org.postgresql.Driver
+server.port=8080
+```

@@ -1,11 +1,7 @@
-# Maven / Spring Boot
+# Maven / Spring Boot build output
 target/
 *.class
-*.jar
-*.war
-*.ear
 *.log
-.mvn/wrapper/maven-wrapper.jar
 
 # IDE
 .idea/
@@ -14,7 +10,6 @@ target/
 *.ipr
 .vscode/
 *.swp
-*.swo
 
 # Node / Vite
 frontend/node_modules/
@@ -27,5 +22,8 @@ frontend/.env.*.local
 .DS_Store
 Thumbs.db
 
-# Sensitive / generated
+# Old JSP webapp (replaced by React frontend)
+src/main/webapp/
+
+# Old data files
 Dump20210903.sql
